@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOLID Principles — Flutter &amp; Swift</title>
+<meta name="claude:search" content="Illustrated bilingual guide (Indonesian and English) to the five SOLID object-oriented design principles. Each principle has a wrong-versus-right diagram, a plain explanation, and two Swift examples, one simple and one real-world payment case, shown side by side in light-mode code blocks. A Flutter (Dart) appendix at the end repeats every example; print-friendly for PDF export, like a programming cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#56606b,#a3adb8);--line:light-dark(#dfe3e8,#2a323b);--soft:light-dark(#f3f5f7,#182029);--y:#ffd84a;--bad:light-dark(#c8322b,#ff7a70);--good:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3,h4{line-height:1.12;margin:0;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--y);color:#101418;padding:44px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{max-width:60ch;margin:14px 0 0;font-size:17px}
+.hero .en{color:#3a3f45}
+.letters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.letters a{background:#101418;color:#fff;border-radius:14px;padding:16px 10px 12px;text-decoration:none;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.letters b{font-size:clamp(40px,6vw,64px);line-height:1;color:var(--y)}
+.letters span{font-size:13px;line-height:1.3}
+.howto{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;font-weight:600}
+.howto a{color:#101418}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.letters a{min-height:120px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>SOLID: 5 prinsip desain kode yang rapi</h1>
+      <p><strong>ID:</strong> Lima aturan dasar agar kode mudah diubah, diuji, dan dikembangkan tanpa merusak bagian lain.</p>
+      <p class="en"><strong>EN:</strong> Five basic rules that keep code easy to change, test, and extend without breaking other parts.</p>
+      <div class="howto"><span>Setiap prinsip: contoh sederhana + contoh nyata (Swift)</span><a href="#lampiran">Lampiran Flutter (Dart) ↓</a></div>
+    </div>
+    <nav class="letters" aria-label="Prinsip">
+      <a href="#srp"><b>S</b><span>Single Responsibility</span></a>
+      <a href="#ocp"><b>O</b><span>Open / Closed</span></a>
+      <a href="#lsp"><b>L</b><span>Liskov Substitution</span></a>
+      <a href="#isp"><b>I</b><span>Interface Segregation</span></a>
+      <a href="#dip"><b>D</b><span>Dependency Inversion</span></a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.p{padding:44px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;gap:18px;align-items:center;margin-bottom:22px}
+.big{flex:none;width:72px;height:72px;border-radius:16px;background:var(--y);color:#101418;font-size:46px;font-weight:800;display:grid;place-items:center}
+.head h2{font-size:clamp(26px,3.6vw,38px)}
+.head small{display:block;color:var(--mute);font-size:15px;font-weight:600;margin-top:4px}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{background:var(--soft);border-radius:16px;padding:14px;margin:0}
+.fig svg{width:100%;height:auto;display:block}
+.lang{display:grid;gap:14px}
+.lang div{border-left:4px solid var(--y);padding:2px 0 2px 14px}
+.lang h3{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:4px}
+.lang p{margin:0}
+.rule{font-weight:700;font-size:17px;margin-bottom:4px!important}
+.ex{margin-top:30px}
+.ex h4{font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--mute)}
+.tag.real{background:var(--y);color:#101418}
+.cap{margin:6px 0 12px;color:var(--mute);font-size:15px;max-width:90ch}
+.cap b{color:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cb{background:#f6f8fa;color:#1f2328;border:1px solid #d0d7de;border-radius:12px;overflow:hidden}
+.cb header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;font-size:14px;font-weight:700;border-bottom:1px solid #d0d7de}
+.cb.no header{background:#ffebe9;color:#82071e}
+.cb.yes header{background:#dafbe1;color:#116329}
+.cb.dart header{background:#eaf2ff;color:#0b4a9e}
+.cb button{font:600 13px Manrope,sans-serif;background:#fff;color:#1f2328;border:1px solid #d0d7de;border-radius:8px;padding:0 14px;min-height:36px;cursor:pointer}
+.cb button:focus-visible{outline:3px solid #0969da;outline-offset:2px}
+.cb pre{margin:0;padding:14px 16px;font:13px/1.6 'JetBrains Mono',ui-monospace,monospace;white-space:pre;background:#f6f8fa}
+.kw{color:#cf222e}.ty{color:#8250df}.st{color:#0a3069}.cm{color:#6e7781}.at{color:#953800}.cbad{color:#cf222e;font-weight:600}.cok{color:#1a7f37;font-weight:600}
+@media(max-width:900px){.top,.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<!-- ============ S ============ -->
+<section class="p" id="srp"><div class="wrap">
+  <div class="head"><div class="big">S</div><div><h2>Single Responsibility Principle</h2><small>Satu class, satu tanggung jawab · One class, one responsibility</small></div></div>
+  <div class="top">
+    <figure class="fig">
+      <svg viewBox="0 0 560 270" role="img" aria-label="PaymentService yang mengurus tiga tugas dipecah menjadi tiga class">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+        <text x="140" y="24" text-anchor="middle" font-weight="800" font-size="15" fill="var(--bad)">✗ Salah / Wrong</text>
+        <rect x="40" y="40" width="200" height="200" rx="14" fill="#fde2df" stroke="var(--bad)" stroke-width="2"/>
+        <text x="140" y="68" text-anchor="middle" font-weight="800" font-size="15" fill="#101418">PaymentService</text>
+        <g font-size="13" fill="#101418"><rect x="60" y="86" width="160" height="38" rx="8" fill="#fff"/><text x="140" y="110" text-anchor="middle">💳 charge ke gateway</text>
+        <rect x="60" y="132" width="160" height="38" rx="8" fill="#fff"/><text x="140" y="156" text-anchor="middle">🧾 simpan struk</text>
+        <rect x="60" y="178" width="160" height="38" rx="8" fill="#fff"/><text x="140" y="202" text-anchor="middle">🔔 kirim notifikasi</text></g>
+        <path d="M258 140h44" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar)"/>
+        <text x="425" y="24" text-anchor="middle" font-weight="800" font-size="15" fill="var(--good)">✓ Benar / Right</text>
+        <g font-size="14" font-weight="700" fill="#101418">
+          <rect x="320" y="44" width="210" height="56" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="425" y="70" text-anchor="middle">PaymentProcessor</text><text x="425" y="89" text-anchor="middle" font-weight="400" font-size="12">hanya charge</text>
+          <rect x="320" y="112" width="210" height="56" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="425" y="138" text-anchor="middle">ReceiptStore</text><text x="425" y="157" text-anchor="middle" font-weight="400" font-size="12">hanya struk</text>
+          <rect x="320" y="180" width="210" height="56" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="425" y="206" text-anchor="middle">PaymentNotifier</text><text x="425" y="225" text-anchor="middle" font-weight="400" font-size="12">hanya notifikasi</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="lang">
+      <div><h3>Bahasa Indonesia</h3><p class="rule">Setiap class sebaiknya hanya memiliki satu tanggung jawab.</p><p>Jika satu class mengurus banyak hal, perubahan pada satu bagian dapat memengaruhi bagian lain. Pisahkan class berdasarkan tugasnya agar lebih mudah dipahami, diubah, dan diuji.</p></div>
+      <div><h3>English</h3><p class="rule">Each class should have only one responsibility.</p><p>When a class handles many things, a change in one part can affect the others. Separate classes by their task so they are easier to understand, change, and test.</p></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh sederhana · Simple example <span class="tag">Invoice</span></h4>
+    <p class="cap"><b>ID:</b> Class <code>Invoice</code> menghitung total, memformat teks, dan mencetak sekaligus.<br><b>EN:</b> The <code>Invoice</code> class calculates, formats, and prints all at once.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>class Invoice {
+    let items: [Double]
+    init(items: [Double]) { self.items = items }
+
+    func total() -> Double {
+        items.reduce(0, +)
+    }
+    func formatText() -> String {
+        "Total: Rp\(total())"
+    }
+    func printToConsole() {
+        print(formatText())
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>struct Invoice {
+    let items: [Double]
+    func total() -> Double { items.reduce(0, +) }
+}
+
+struct InvoiceFormatter {
+    func format(_ invoice: Invoice) -> String {
+        "Total: Rp\(invoice.total())"
+    }
+}
+
+struct InvoicePrinter {
+    func printText(_ text: String) { print(text) }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh nyata · Real-world example <span class="tag real">Payment</span></h4>
+    <p class="cap"><b>ID:</b> <code>PaymentService</code> melakukan charge, menyimpan struk, dan mengirim notifikasi. Jika format notifikasi berubah, class pembayaran ikut diubah.<br><b>EN:</b> <code>PaymentService</code> charges, stores the receipt, and sends a notification. A change to notifications forces a change to the payment class.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>class PaymentService {
+    func checkout(order: Order) async throws {
+        // 1. Charge ke payment gateway
+        let url = URL(string: "https://api.gateway.com/charge")!
+        _ = try await URLSession.shared.data(from: url)
+
+        // 2. Simpan struk
+        UserDefaults.standard.set(order.id, forKey: "lastReceipt")
+
+        // 3. Kirim notifikasi
+        NotificationCenter.default.post(name: .paymentSuccess,
+                                        object: order)
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>struct PaymentProcessor {
+    func charge(_ order: Order) async throws { /* gateway */ }
+}
+struct ReceiptStore {
+    func save(_ order: Order) { /* simpan struk */ }
+}
+struct PaymentNotifier {
+    func notifySuccess(_ order: Order) { /* notifikasi */ }
+}
+
+struct CheckoutUseCase {
+    let processor: PaymentProcessor
+    let receipts: ReceiptStore
+    let notifier: PaymentNotifier
+
+    func execute(_ order: Order) async throws {
+        try await processor.charge(order)
+        receipts.save(order)
+        notifier.notifySuccess(order)
+    }
+}</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ O ============ -->
+<section class="p" id="ocp"><div class="wrap">
+  <div class="head"><div class="big">O</div><div><h2>Open / Closed Principle</h2><small>Terbuka untuk penambahan, tertutup untuk perubahan · Open for extension, closed for modification</small></div></div>
+  <div class="top">
+    <figure class="fig">
+      <svg viewBox="0 0 560 270" role="img" aria-label="Modul Checkout dengan colokan; metode pembayaran baru ditambahkan tanpa mengubah Checkout">
+        <rect x="190" y="70" width="180" height="130" rx="16" fill="#101418"/>
+        <text x="280" y="112" text-anchor="middle" fill="#ffd84a" font-weight="800" font-size="17">Checkout</text>
+        <text x="280" y="134" text-anchor="middle" fill="#fff" font-size="12">🔒 tidak diubah</text>
+        <text x="280" y="152" text-anchor="middle" fill="#fff" font-size="12">never edited</text>
+        <g fill="#ffd84a"><rect x="182" y="90" width="12" height="22" rx="3"/><rect x="182" y="160" width="12" height="22" rx="3"/><rect x="366" y="90" width="12" height="22" rx="3"/><rect x="366" y="160" width="12" height="22" rx="3"/></g>
+        <text x="280" y="190" text-anchor="middle" fill="#9aa4ae" font-size="11">«PaymentMethod»</text>
+        <g font-size="13" font-weight="700" fill="#101418">
+          <rect x="20" y="78" width="140" height="46" rx="10" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="90" y="106" text-anchor="middle">💳 CreditCard</text>
+          <path d="M160 101h22" stroke="var(--good)" stroke-width="3"/>
+          <rect x="20" y="148" width="140" height="46" rx="10" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="90" y="176" text-anchor="middle">🏦 Transfer</text>
+          <path d="M160 171h22" stroke="var(--good)" stroke-width="3"/>
+          <rect x="400" y="78" width="140" height="46" rx="10" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="470" y="106" text-anchor="middle">📱 E-Wallet</text>
+          <path d="M378 101h22" stroke="var(--good)" stroke-width="3"/>
+          <rect x="400" y="148" width="140" height="46" rx="10" fill="#fff8d6" stroke="#b89300" stroke-width="2" stroke-dasharray="6 4"/><text x="470" y="176" text-anchor="middle">➕ QRIS (baru)</text>
+          <path d="M378 171h22" stroke="#b89300" stroke-width="3" stroke-dasharray="5 4"/>
+        </g>
+        <text x="280" y="240" text-anchor="middle" font-size="13" fill="var(--ink)">Fitur baru = class baru, bukan menambah <tspan font-weight="700">if/switch</tspan></text>
+        <text x="280" y="258" text-anchor="middle" font-size="12" fill="var(--mute)">New feature = new class, not another if/switch</text>
+      </svg>
+    </figure>
+    <div class="lang">
+      <div><h3>Bahasa Indonesia</h3><p class="rule">Fitur baru ditambahkan tanpa mengubah kode yang sudah berjalan.</p><p>Hindari <code>switch</code> yang harus diedit setiap ada jenis baru. Buat abstraksi (protocol), lalu tambahkan implementasi baru. Kode lama yang sudah teruji tetap aman.</p></div>
+      <div><h3>English</h3><p class="rule">Add new features without changing code that already works.</p><p>Avoid a <code>switch</code> that must be edited for every new type. Create an abstraction (protocol), then add new implementations. Existing, tested code stays safe.</p></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh sederhana · Simple example <span class="tag">Ongkos kirim / Shipping</span></h4>
+    <p class="cap"><b>ID:</b> Menambah layanan "Same Day" memaksa kita mengubah fungsi lama.<br><b>EN:</b> Adding a "Same Day" service forces us to edit the old function.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>func shippingCost(type: String, weightKg: Double) -> Double {
+    switch type {
+    case "regular": return weightKg * 10_000
+    case "express": return weightKg * 20_000
+    // Tambah "sameDay" = edit fungsi ini lagi
+    default: return 0
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol ShippingOption {
+    func cost(weightKg: Double) -> Double
+}
+
+struct RegularShipping: ShippingOption {
+    func cost(weightKg: Double) -> Double { weightKg * 10_000 }
+}
+struct ExpressShipping: ShippingOption {
+    func cost(weightKg: Double) -> Double { weightKg * 20_000 }
+}
+struct SameDayShipping: ShippingOption {   // baru, tanpa edit
+    func cost(weightKg: Double) -> Double { weightKg * 35_000 }
+}
+
+func shippingCost(_ option: ShippingOption, weightKg: Double) -> Double {
+    option.cost(weightKg: weightKg)
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh nyata · Real-world example <span class="tag real">Payment</span></h4>
+    <p class="cap"><b>ID:</b> Setiap metode pembayaran baru (misalnya QRIS) membuat fungsi <code>pay</code> terus diedit dan berisiko merusak metode lain.<br><b>EN:</b> Every new payment method (e.g. QRIS) means editing <code>pay</code> again, risking the other methods.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>func pay(type: String, amount: Double) {
+    switch type {
+    case "card":     print("Charge kartu \(amount)")
+    case "transfer": print("Buat virtual account \(amount)")
+    case "ewallet":  print("Potong saldo \(amount)")
+    // Tambah QRIS = edit lagi di sini
+    default: break
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol PaymentMethod {
+    func pay(_ amount: Double) async throws
+}
+
+struct CardPayment: PaymentMethod {
+    func pay(_ amount: Double) async throws { /* charge kartu */ }
+}
+struct EWalletPayment: PaymentMethod {
+    func pay(_ amount: Double) async throws { /* potong saldo */ }
+}
+struct QrisPayment: PaymentMethod {        // baru, tanpa edit
+    func pay(_ amount: Double) async throws { /* tampilkan QR */ }
+}
+
+struct Checkout {
+    func run(_ method: PaymentMethod, amount: Double) async throws {
+        try await method.pay(amount)
+    }
+}</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ L ============ -->
+<section class="p" id="lsp"><div class="wrap">
+  <div class="head"><div class="big">L</div><div><h2>Liskov Substitution Principle</h2><small>Turunan harus bisa menggantikan induknya · Subtypes must be usable as their parent</small></div></div>
+  <div class="top">
+    <figure class="fig">
+      <svg viewBox="0 0 560 280" role="img" aria-label="CODPayment sebagai turunan PaymentMethod crash saat refund; solusinya protocol Refundable terpisah">
+        <text x="140" y="22" text-anchor="middle" font-weight="800" font-size="15" fill="var(--bad)">✗ Salah / Wrong</text>
+        <rect x="50" y="36" width="180" height="50" rx="10" fill="#101418"/><text x="140" y="57" text-anchor="middle" fill="#ffd84a" font-weight="700" font-size="14">PaymentMethod</text><text x="140" y="76" text-anchor="middle" fill="#fff" font-size="12">pay() · refund()</text>
+        <path d="M110 86L70 120M170 86L210 120" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="10" y="120" width="120" height="78" rx="10" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/>
+        <text x="70" y="152" text-anchor="middle" font-size="24">📱</text><text x="70" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#101418">E-Wallet ✓ refund</text>
+        <rect x="150" y="120" width="120" height="78" rx="10" fill="#fde2df" stroke="var(--bad)" stroke-width="2"/>
+        <text x="210" y="152" text-anchor="middle" font-size="24">💵</text><text x="210" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#101418">COD 💥 crash</text>
+        <text x="140" y="228" text-anchor="middle" font-size="12" fill="var(--ink)">COD.refund() → fatalError</text>
+        <text x="140" y="246" text-anchor="middle" font-size="12" fill="var(--mute)">Pembatalan pesanan gagal / cancel flow breaks</text>
+        <line x1="290" y1="20" x2="290" y2="260" stroke="var(--line)" stroke-width="2"/>
+        <text x="425" y="22" text-anchor="middle" font-weight="800" font-size="15" fill="var(--good)">✓ Benar / Right</text>
+        <rect x="305" y="40" width="115" height="40" rx="10" fill="#101418"/><text x="362" y="65" text-anchor="middle" fill="#ffd84a" font-weight="700" font-size="13">PaymentMethod</text>
+        <rect x="432" y="40" width="115" height="40" rx="10" fill="#37424d"/><text x="489" y="65" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">Refundable</text>
+        <path d="M345 80L367 166M380 80L480 166M489 80L370 166" stroke="var(--good)" stroke-width="2"/>
+        <rect x="312" y="166" width="110" height="70" rx="10" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="367" y="196" text-anchor="middle" font-size="22">📱</text><text x="367" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#101418">E-Wallet</text>
+        <rect x="442" y="166" width="108" height="70" rx="10" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="496" y="196" text-anchor="middle" font-size="22">💵</text><text x="496" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#101418">COD (pay saja)</text>
+      </svg>
+    </figure>
+    <div class="lang">
+      <div><h3>Bahasa Indonesia</h3><p class="rule">Objek turunan harus dapat menggantikan induknya tanpa membuat program salah atau crash.</p><p>Jika sebuah turunan tidak mampu menjalankan method milik induknya, method tersebut tidak seharusnya berada di induk. Pisahkan kemampuan itu ke protocol tersendiri.</p></div>
+      <div><h3>English</h3><p class="rule">A subtype must be able to replace its parent without causing wrong results or crashes.</p><p>If a subtype cannot perform a parent method, that method should not be in the parent. Move the capability into its own protocol.</p></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh sederhana · Simple example <span class="tag">Video player</span></h4>
+    <p class="cap"><b>ID:</b> Siaran live tidak dapat di-seek, tetapi <code>LivePlayer</code> mewarisi <code>seek()</code> dari <code>VideoPlayer</code>.<br><b>EN:</b> A live stream cannot seek, yet <code>LivePlayer</code> inherits <code>seek()</code> from <code>VideoPlayer</code>.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>class VideoPlayer {
+    func play() { print("play") }
+    func pause() { print("pause") }
+    func seek(to seconds: Double) { print("seek \(seconds)") }
+}
+
+class LivePlayer: VideoPlayer {
+    override func seek(to seconds: Double) {
+        fatalError("Live tidak bisa di-seek")   // crash
+    }
+}
+
+func onSliderMoved(player: VideoPlayer, value: Double) {
+    player.seek(to: value)   // crash jika LivePlayer
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol Playable {
+    func play()
+    func pause()
+}
+protocol Seekable {
+    func seek(to seconds: Double)
+}
+
+struct VideoPlayer: Playable, Seekable {
+    func play() { print("play") }
+    func pause() { print("pause") }
+    func seek(to seconds: Double) { print("seek \(seconds)") }
+}
+struct LivePlayer: Playable {      // tidak menjanjikan seek
+    func play() { print("play live") }
+    func pause() { print("pause live") }
+}
+
+func onSliderMoved(player: Seekable, value: Double) {
+    player.seek(to: value)          // selalu aman
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh nyata · Real-world example <span class="tag real">Payment</span></h4>
+    <p class="cap"><b>ID:</b> Pembayaran COD (bayar di tempat) tidak dapat di-refund otomatis karena uangnya diterima kurir secara tunai.<br><b>EN:</b> Cash on Delivery cannot be refunded automatically because the courier receives the cash.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>class PaymentMethod {
+    func pay(_ amount: Double) { }
+    func refund(_ amount: Double) { }
+}
+
+class EWalletPayment: PaymentMethod {
+    override func pay(_ amount: Double) { print("Potong saldo") }
+    override func refund(_ amount: Double) { print("Kembalikan saldo") }
+}
+
+class CODPayment: PaymentMethod {
+    override func pay(_ amount: Double) { print("Bayar ke kurir") }
+    override func refund(_ amount: Double) {
+        fatalError("COD tidak bisa refund")   // crash
+    }
+}
+
+func cancelOrder(payment: PaymentMethod, amount: Double) {
+    payment.refund(amount)   // crash jika COD
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol PaymentMethod {
+    func pay(_ amount: Double)
+}
+protocol Refundable {
+    func refund(_ amount: Double)
+}
+
+struct EWalletPayment: PaymentMethod, Refundable {
+    func pay(_ amount: Double) { print("Potong saldo") }
+    func refund(_ amount: Double) { print("Kembalikan saldo") }
+}
+struct CODPayment: PaymentMethod {     // tidak menjanjikan refund
+    func pay(_ amount: Double) { print("Bayar ke kurir") }
+}
+
+func refundOrder(payment: Refundable, amount: Double) {
+    payment.refund(amount)          // COD ditolak compiler
+}</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ I ============ -->
+<section class="p" id="isp"><div class="wrap">
+  <div class="head"><div class="big">I</div><div><h2>Interface Segregation Principle</h2><small>Protocol kecil dan spesifik · Small, focused protocols</small></div></div>
+  <div class="top">
+    <figure class="fig">
+      <svg viewBox="0 0 560 270" role="img" aria-label="Satu protocol besar dipaksakan ke printer sederhana; solusinya protocol kecil">
+        <text x="140" y="22" text-anchor="middle" font-weight="800" font-size="15" fill="var(--bad)">✗ Salah / Wrong</text>
+        <rect x="40" y="36" width="200" height="120" rx="14" fill="#101418"/>
+        <text x="140" y="60" text-anchor="middle" fill="#ffd84a" font-weight="700" font-size="14">«Machine»</text>
+        <g font-size="12" font-weight="700"><rect x="56" y="72" width="80" height="30" rx="7" fill="#37424d"/><text x="96" y="92" text-anchor="middle" fill="#fff">print()</text>
+        <rect x="144" y="72" width="80" height="30" rx="7" fill="#37424d"/><text x="184" y="92" text-anchor="middle" fill="#fff">scan()</text>
+        <rect x="56" y="110" width="80" height="30" rx="7" fill="#37424d"/><text x="96" y="130" text-anchor="middle" fill="#fff">fax()</text>
+        <rect x="144" y="110" width="80" height="30" rx="7" fill="#37424d"/><text x="184" y="130" text-anchor="middle" fill="#fff">copy()</text></g>
+        <path d="M140 156v20" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="50" y="176" width="180" height="72" rx="12" fill="#fde2df" stroke="var(--bad)" stroke-width="2"/>
+        <text x="140" y="202" text-anchor="middle" font-size="14" font-weight="700" fill="#101418">🖨️ SimplePrinter</text>
+        <text x="140" y="222" text-anchor="middle" font-size="12" fill="#101418">scan/fax/copy → crash ✗</text>
+        <text x="140" y="238" text-anchor="middle" font-size="11" fill="#5a2620">dipaksa / forced to implement</text>
+        <line x1="290" y1="20" x2="290" y2="255" stroke="var(--line)" stroke-width="2"/>
+        <text x="425" y="22" text-anchor="middle" font-weight="800" font-size="15" fill="var(--good)">✓ Benar / Right</text>
+        <g font-size="13" font-weight="700">
+          <rect x="310" y="40" width="96" height="36" rx="8" fill="#101418"/><text x="358" y="63" text-anchor="middle" fill="#ffd84a">Printable</text>
+          <rect x="420" y="40" width="96" height="36" rx="8" fill="#101418"/><text x="468" y="63" text-anchor="middle" fill="#ffd84a">Scannable</text>
+          <rect x="365" y="88" width="96" height="36" rx="8" fill="#101418"/><text x="413" y="111" text-anchor="middle" fill="#ffd84a">Faxable</text>
+        </g>
+        <path d="M358 76L360 168M358 76L470 168M468 76L480 168M413 124L490 168" stroke="var(--good)" stroke-width="2"/>
+        <rect x="305" y="168" width="110" height="74" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/>
+        <text x="360" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#101418">🖨️ Simple</text><text x="360" y="216" text-anchor="middle" font-size="11" fill="#101418">Printable saja</text>
+        <rect x="425" y="168" width="120" height="74" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/>
+        <text x="485" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#101418">🗄️ Office</text><text x="485" y="216" text-anchor="middle" font-size="11" fill="#101418">Print+Scan+Fax</text>
+      </svg>
+    </figure>
+    <div class="lang">
+      <div><h3>Bahasa Indonesia</h3><p class="rule">Sebuah class tidak boleh dipaksa mengimplementasikan method yang tidak dibutuhkannya.</p><p>Protocol yang terlalu besar sebaiknya dipecah menjadi beberapa protocol kecil. Setiap class cukup mengimplementasikan protocol yang relevan.</p></div>
+      <div><h3>English</h3><p class="rule">A class should not be forced to implement methods it does not need.</p><p>A protocol that is too large should be split into several small ones. Each class implements only the protocols that are relevant.</p></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh sederhana · Simple example <span class="tag">Printer</span></h4>
+    <p class="cap"><b>ID:</b> Printer sederhana hanya bisa mencetak, tetapi dipaksa memiliki <code>scan()</code> dan <code>fax()</code>.<br><b>EN:</b> A simple printer can only print, but is forced to have <code>scan()</code> and <code>fax()</code>.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>protocol Machine {
+    func printDoc()
+    func scan()
+    func fax()
+}
+
+struct SimplePrinter: Machine {
+    func printDoc() { print("mencetak") }
+    func scan() { fatalError("tidak didukung") }
+    func fax()  { fatalError("tidak didukung") }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol Printable { func printDoc() }
+protocol Scannable { func scan() }
+protocol Faxable   { func fax() }
+
+struct SimplePrinter: Printable {
+    func printDoc() { print("mencetak") }
+}
+
+struct OfficeMachine: Printable, Scannable, Faxable {
+    func printDoc() { print("mencetak") }
+    func scan() { print("memindai") }
+    func fax()  { print("mengirim fax") }
+}</code></pre></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh nyata · Real-world example <span class="tag real">Payment</span></h4>
+    <p class="cap"><b>ID:</b> Tidak semua metode pembayaran mendukung cicilan atau simpan kartu. QRIS dipaksa mengisi method yang tidak relevan.<br><b>EN:</b> Not every payment method supports installments or saved cards. QRIS is forced to fill in irrelevant methods.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>protocol PaymentGateway {
+    func pay(_ amount: Double)
+    func refund(_ amount: Double)
+    func payInInstallments(_ amount: Double, months: Int)
+    func saveCard(token: String)
+}
+
+struct QrisPayment: PaymentGateway {
+    func pay(_ amount: Double) { print("Tampilkan QR") }
+    func refund(_ amount: Double) { print("Refund QRIS") }
+    func payInInstallments(_ amount: Double, months: Int) {
+        fatalError("QRIS tidak mendukung cicilan")
+    }
+    func saveCard(token: String) {
+        fatalError("QRIS tidak memakai kartu")
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol Payable     { func pay(_ amount: Double) }
+protocol Refundable  { func refund(_ amount: Double) }
+protocol Installable { func payInInstallments(_ amount: Double, months: Int) }
+protocol CardSavable { func saveCard(token: String) }
+
+struct QrisPayment: Payable, Refundable {
+    func pay(_ amount: Double) { print("Tampilkan QR") }
+    func refund(_ amount: Double) { print("Refund QRIS") }
+}
+
+struct CreditCardPayment: Payable, Refundable,
+                          Installable, CardSavable {
+    func pay(_ amount: Double) { print("Charge kartu") }
+    func refund(_ amount: Double) { print("Refund kartu") }
+    func payInInstallments(_ amount: Double, months: Int) {
+        print("Cicilan \(months) bulan")
+    }
+    func saveCard(token: String) { print("Simpan token") }
+}</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ D ============ -->
+<section class="p" id="dip"><div class="wrap">
+  <div class="head"><div class="big">D</div><div><h2>Dependency Inversion Principle</h2><small>Bergantung pada abstraksi, bukan detail · Depend on abstractions, not concrete classes</small></div></div>
+  <div class="top">
+    <figure class="fig">
+      <svg viewBox="0 0 560 270" role="img" aria-label="CheckoutViewModel bergantung pada abstraksi PaymentGateway yang diimplementasi oleh gateway asli dan mock">
+        <defs><marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker><marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--good)"/></marker></defs>
+        <text x="140" y="22" text-anchor="middle" font-weight="800" font-size="15" fill="var(--bad)">✗ Salah / Wrong</text>
+        <rect x="50" y="44" width="180" height="50" rx="12" fill="#fde2df" stroke="var(--bad)" stroke-width="2"/><text x="140" y="74" text-anchor="middle" font-weight="700" font-size="14" fill="#101418">CheckoutViewModel</text>
+        <path d="M140 94v52" stroke="var(--bad)" stroke-width="3" marker-end="url(#arb)"/>
+        <rect x="50" y="150" width="180" height="50" rx="12" fill="#fde2df" stroke="var(--bad)" stroke-width="2"/><text x="140" y="180" text-anchor="middle" font-weight="700" font-size="14" fill="#101418">🔗 HttpPaymentGateway</text>
+        <text x="140" y="228" text-anchor="middle" font-size="12" fill="var(--ink)">Terikat langsung → sulit diuji</text>
+        <text x="140" y="246" text-anchor="middle" font-size="12" fill="var(--mute)">Hard-wired → hard to test</text>
+        <line x1="290" y1="20" x2="290" y2="255" stroke="var(--line)" stroke-width="2"/>
+        <text x="425" y="22" text-anchor="middle" font-weight="800" font-size="15" fill="var(--good)">✓ Benar / Right</text>
+        <rect x="335" y="36" width="180" height="46" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="425" y="64" text-anchor="middle" font-weight="700" font-size="14" fill="#101418">CheckoutViewModel</text>
+        <path d="M425 82v22" stroke="var(--good)" stroke-width="3" marker-end="url(#arg)"/>
+        <rect x="335" y="106" width="180" height="46" rx="12" fill="#101418"/><text x="425" y="134" text-anchor="middle" font-weight="700" font-size="14" fill="#ffd84a">«PaymentGateway»</text>
+        <path d="M370 200L395 156M480 200L455 156" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+        <rect x="305" y="200" width="120" height="46" rx="12" fill="#d9f2e4" stroke="var(--good)" stroke-width="2"/><text x="365" y="228" text-anchor="middle" font-weight="700" font-size="13" fill="#101418">🌐 HttpGateway</text>
+        <rect x="435" y="200" width="115" height="46" rx="12" fill="#fff8d6" stroke="#b89300" stroke-width="2"/><text x="492" y="228" text-anchor="middle" font-weight="700" font-size="13" fill="#101418">🧪 MockGateway</text>
+      </svg>
+    </figure>
+    <div class="lang">
+      <div><h3>Bahasa Indonesia</h3><p class="rule">Class tingkat tinggi sebaiknya bergantung pada abstraksi, bukan pada class konkret.</p><p>Class tidak membuat dependensinya sendiri, tetapi menerimanya dari luar melalui constructor (<em>dependency injection</em>). Dengan begitu, dependensi mudah diganti, misalnya dengan mock saat pengujian.</p></div>
+      <div><h3>English</h3><p class="rule">High-level classes should depend on abstractions, not concrete classes.</p><p>A class does not create its own dependencies; it receives them through its constructor (<em>dependency injection</em>). This makes them easy to replace, for example with a mock during testing.</p></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh sederhana · Simple example <span class="tag">Notifikasi / Notification</span></h4>
+    <p class="cap"><b>ID:</b> <code>OrderService</code> langsung membuat <code>EmailSender</code>, sehingga sulit diganti ke SMS.<br><b>EN:</b> <code>OrderService</code> creates <code>EmailSender</code> itself, so switching to SMS is hard.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>class EmailSender {
+    func send(_ text: String) { print("Email: \(text)") }
+}
+
+class OrderService {
+    let sender = EmailSender()     // terikat ke Email
+
+    func confirm(orderId: String) {
+        sender.send("Pesanan \(orderId) dikonfirmasi")
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol MessageSender {
+    func send(_ text: String)
+}
+
+struct EmailSender: MessageSender {
+    func send(_ text: String) { print("Email: \(text)") }
+}
+struct SmsSender: MessageSender {
+    func send(_ text: String) { print("SMS: \(text)") }
+}
+
+struct OrderService {
+    let sender: MessageSender      // diberikan dari luar
+
+    func confirm(orderId: String) {
+        sender.send("Pesanan \(orderId) dikonfirmasi")
+    }
+}
+
+// OrderService(sender: EmailSender())
+// OrderService(sender: SmsSender())</code></pre></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <h4>Contoh nyata · Real-world example <span class="tag real">Payment</span></h4>
+    <p class="cap"><b>ID:</b> ViewModel checkout langsung memanggil gateway asli, sehingga unit test akan memotong uang sungguhan.<br><b>EN:</b> The checkout ViewModel calls the real gateway directly, so unit tests would charge real money.</p>
+    <div class="pair">
+<div class="cb no"><header>✗ Salah · Wrong<button type="button">Copy</button></header><pre><code>final class CheckoutViewModel: ObservableObject {
+    @Published var status = ""
+    private let gateway = HttpPaymentGateway()   // terikat
+
+    func pay(amount: Double) async {
+        do {
+            try await gateway.charge(amount)
+            status = "Berhasil"
+        } catch {
+            status = "Gagal"
+        }
+    }
+}</code></pre></div>
+<div class="cb yes"><header>✓ Benar · Right<button type="button">Copy</button></header><pre><code>protocol PaymentGateway {
+    func charge(_ amount: Double) async throws
+}
+
+struct HttpPaymentGateway: PaymentGateway {
+    func charge(_ amount: Double) async throws { /* API asli */ }
+}
+struct MockPaymentGateway: PaymentGateway {
+    func charge(_ amount: Double) async throws { /* tidak ada */ }
+}
+
+@MainActor
+final class CheckoutViewModel: ObservableObject {
+    @Published var status = ""
+    private let gateway: PaymentGateway
+
+    init(gateway: PaymentGateway) { self.gateway = gateway }
+
+    func pay(amount: Double) async {
+        do {
+            try await gateway.charge(amount)
+            status = "Berhasil"
+        } catch {
+            status = "Gagal"
+        }
+    }
+}
+
+// Aplikasi: CheckoutViewModel(gateway: HttpPaymentGateway())
+// Test:     CheckoutViewModel(gateway: MockPaymentGateway())</code></pre></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sum{background:#101418;color:#fff;padding:44px 0}
+.sum h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:20px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;background:#1b2530;border-radius:12px;padding:12px 16px}
+.row b{font-size:34px;color:var(--y);line-height:1}
+.row span{font-size:15px}.row span+span{color:#b7c1cb}
+.row i{font-style:normal;font-size:13px;color:var(--y)}
+@media(max-width:800px){.row{grid-template-columns:44px minmax(0,1fr)}.row span,.row i{grid-column:2}}
+</style>
+<section class="sum"><div class="wrap">
+  <h2>Ringkasan · Summary</h2>
+  <div class="rows">
+    <div class="row"><b>S</b><span>Satu class, satu tanggung jawab.</span><span>One class, one responsibility.</span><i>PaymentService → Processor, Receipt, Notifier</i></div>
+    <div class="row"><b>O</b><span>Tambah fitur dengan class baru, bukan mengubah kode lama.</span><span>Extend with new classes, do not edit old code.</span><i>QRIS ditambah tanpa edit Checkout</i></div>
+    <div class="row"><b>L</b><span>Turunan harus bisa menggantikan induknya tanpa crash.</span><span>Subtypes must replace their parent without crashing.</span><i>COD tidak mewarisi refund()</i></div>
+    <div class="row"><b>I</b><span>Protocol kecil dan spesifik.</span><span>Small, focused protocols.</span><i>Payable, Refundable, Installable</i></div>
+    <div class="row"><b>D</b><span>Bergantung pada abstraksi, diberikan lewat constructor.</span><span>Depend on abstractions, injected via constructor.</span><i>PaymentGateway asli atau mock</i></div>
+  </div>
+</div></section>
+
+<style>
+.apx{padding:44px 0}
+.apx h2{font-size:clamp(26px,3.6vw,38px)}
+.apx .lead{color:var(--mute);margin:8px 0 0;max-width:80ch}
+.apx h3{font-size:22px;margin:32px 0 12px;display:flex;align-items:center;gap:12px}
+.apx h3 .big{width:44px;height:44px;font-size:26px;border-radius:10px}
+.apx .pair{margin-bottom:4px}
+</style>
+<section class="apx" id="lampiran"><div class="wrap">
+  <h2>Lampiran: Flutter (Dart) · Appendix: Flutter (Dart)</h2>
+  <p class="lead">ID: Versi Dart dari semua contoh di atas, dengan urutan yang sama. Setiap blok berisi versi salah dan versi benar.<br>EN: Dart versions of every example above, in the same order. Each block holds the wrong and the right version.</p>
+
+  <h3><span class="big">S</span>Single Responsibility</h3>
+  <div class="pair">
+<div class="cb dart"><header>Sederhana · Simple — Invoice<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+class Invoice {
+  Invoice(this.items);
+  final List&lt;double&gt; items;
+
+  double total() => items.fold(0, (a, b) => a + b);
+  String formatText() => 'Total: Rp${total()}';
+  void printToConsole() => print(formatText());
+}
+
+// ✓ Benar / Right
+class Invoice {
+  Invoice(this.items);
+  final List&lt;double&gt; items;
+  double total() => items.fold(0, (a, b) => a + b);
+}
+
+class InvoiceFormatter {
+  String format(Invoice invoice) => 'Total: Rp${invoice.total()}';
+}
+
+class InvoicePrinter {
+  void printText(String text) => print(text);
+}</code></pre></div>
+<div class="cb dart"><header>Nyata · Real — Payment<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+class PaymentService {
+  Future&lt;void&gt; checkout(Order order) async {
+    await http.post(Uri.parse('https://api.gateway.com/charge'));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('lastReceipt', order.id);
+    showNotification('Pembayaran berhasil');
+  }
+}
+
+// ✓ Benar / Right
+class PaymentProcessor {
+  Future&lt;void&gt; charge(Order order) async { /* gateway */ }
+}
+class ReceiptStore {
+  Future&lt;void&gt; save(Order order) async { /* simpan struk */ }
+}
+class PaymentNotifier {
+  void notifySuccess(Order order) { /* notifikasi */ }
+}
+
+class CheckoutUseCase {
+  CheckoutUseCase(this.processor, this.receipts, this.notifier);
+  final PaymentProcessor processor;
+  final ReceiptStore receipts;
+  final PaymentNotifier notifier;
+
+  Future&lt;void&gt; execute(Order order) async {
+    await processor.charge(order);
+    await receipts.save(order);
+    notifier.notifySuccess(order);
+  }
+}</code></pre></div>
+  </div>
+
+  <h3><span class="big">O</span>Open / Closed</h3>
+  <div class="pair">
+<div class="cb dart"><header>Sederhana · Simple — Shipping<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+double shippingCost(String type, double weightKg) {
+  switch (type) {
+    case 'regular': return weightKg * 10000;
+    case 'express': return weightKg * 20000;
+    // Tambah 'sameDay' = edit fungsi ini lagi
+    default: return 0;
+  }
+}
+
+// ✓ Benar / Right
+abstract interface class ShippingOption {
+  double cost(double weightKg);
+}
+
+class RegularShipping implements ShippingOption {
+  @override
+  double cost(double weightKg) => weightKg * 10000;
+}
+class ExpressShipping implements ShippingOption {
+  @override
+  double cost(double weightKg) => weightKg * 20000;
+}
+class SameDayShipping implements ShippingOption { // baru
+  @override
+  double cost(double weightKg) => weightKg * 35000;
+}
+
+double shippingCostOf(ShippingOption option, double weightKg) =>
+    option.cost(weightKg);</code></pre></div>
+<div class="cb dart"><header>Nyata · Real — Payment<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+void pay(String type, double amount) {
+  switch (type) {
+    case 'card': print('Charge kartu $amount');
+    case 'transfer': print('Buat virtual account $amount');
+    case 'ewallet': print('Potong saldo $amount');
+    // Tambah QRIS = edit lagi di sini
+  }
+}
+
+// ✓ Benar / Right
+abstract interface class PaymentMethod {
+  Future&lt;void&gt; pay(double amount);
+}
+
+class CardPayment implements PaymentMethod {
+  @override
+  Future&lt;void&gt; pay(double amount) async { /* charge kartu */ }
+}
+class EWalletPayment implements PaymentMethod {
+  @override
+  Future&lt;void&gt; pay(double amount) async { /* potong saldo */ }
+}
+class QrisPayment implements PaymentMethod { // baru
+  @override
+  Future&lt;void&gt; pay(double amount) async { /* tampilkan QR */ }
+}
+
+class Checkout {
+  Future&lt;void&gt; run(PaymentMethod method, double amount) =>
+      method.pay(amount);
+}</code></pre></div>
+  </div>
+
+  <h3><span class="big">L</span>Liskov Substitution</h3>
+  <div class="pair">
+<div class="cb dart"><header>Sederhana · Simple — Video player<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+class VideoPlayer {
+  void play() => print('play');
+  void pause() => print('pause');
+  void seek(double seconds) => print('seek $seconds');
+}
+
+class LivePlayer extends VideoPlayer {
+  @override
+  void seek(double seconds) =>
+      throw UnsupportedError('Live tidak bisa di-seek');
+}
+
+// ✓ Benar / Right
+abstract interface class Playable {
+  void play();
+  void pause();
+}
+abstract interface class Seekable {
+  void seek(double seconds);
+}
+
+class VideoPlayer implements Playable, Seekable {
+  @override void play() => print('play');
+  @override void pause() => print('pause');
+  @override void seek(double seconds) => print('seek $seconds');
+}
+class LivePlayer implements Playable {
+  @override void play() => print('play live');
+  @override void pause() => print('pause live');
+}
+
+void onSliderMoved(Seekable player, double value) =>
+    player.seek(value);</code></pre></div>
+<div class="cb dart"><header>Nyata · Real — Payment (COD)<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+class PaymentMethod {
+  void pay(double amount) {}
+  void refund(double amount) {}
+}
+
+class CODPayment extends PaymentMethod {
+  @override
+  void pay(double amount) => print('Bayar ke kurir');
+  @override
+  void refund(double amount) =>
+      throw UnsupportedError('COD tidak bisa refund');
+}
+
+void cancelOrder(PaymentMethod payment, double amount) =>
+    payment.refund(amount); // error jika COD
+
+// ✓ Benar / Right
+abstract interface class PaymentMethod {
+  void pay(double amount);
+}
+abstract interface class Refundable {
+  void refund(double amount);
+}
+
+class EWalletPayment implements PaymentMethod, Refundable {
+  @override void pay(double amount) => print('Potong saldo');
+  @override void refund(double amount) => print('Kembalikan saldo');
+}
+class CODPayment implements PaymentMethod {
+  @override void pay(double amount) => print('Bayar ke kurir');
+}
+
+void refundOrder(Refundable payment, double amount) =>
+    payment.refund(amount);</code></pre></div>
+  </div>
+
+  <h3><span class="big">I</span>Interface Segregation</h3>
+  <div class="pair">
+<div class="cb dart"><header>Sederhana · Simple — Printer<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+abstract interface class Machine {
+  void printDoc();
+  void scan();
+  void fax();
+}
+
+class SimplePrinter implements Machine {
+  @override void printDoc() => print('mencetak');
+  @override void scan() => throw UnimplementedError();
+  @override void fax() => throw UnimplementedError();
+}
+
+// ✓ Benar / Right
+abstract interface class Printable { void printDoc(); }
+abstract interface class Scannable { void scan(); }
+abstract interface class Faxable { void fax(); }
+
+class SimplePrinter implements Printable {
+  @override void printDoc() => print('mencetak');
+}
+
+class OfficeMachine implements Printable, Scannable, Faxable {
+  @override void printDoc() => print('mencetak');
+  @override void scan() => print('memindai');
+  @override void fax() => print('mengirim fax');
+}</code></pre></div>
+<div class="cb dart"><header>Nyata · Real — Payment<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+abstract interface class PaymentGateway {
+  void pay(double amount);
+  void refund(double amount);
+  void payInInstallments(double amount, int months);
+  void saveCard(String token);
+}
+
+class QrisPayment implements PaymentGateway {
+  @override void pay(double amount) => print('Tampilkan QR');
+  @override void refund(double amount) => print('Refund QRIS');
+  @override
+  void payInInstallments(double amount, int months) =>
+      throw UnsupportedError('QRIS tidak mendukung cicilan');
+  @override
+  void saveCard(String token) =>
+      throw UnsupportedError('QRIS tidak memakai kartu');
+}
+
+// ✓ Benar / Right
+abstract interface class Payable { void pay(double amount); }
+abstract interface class Refundable { void refund(double amount); }
+abstract interface class Installable {
+  void payInInstallments(double amount, int months);
+}
+abstract interface class CardSavable { void saveCard(String token); }
+
+class QrisPayment implements Payable, Refundable {
+  @override void pay(double amount) => print('Tampilkan QR');
+  @override void refund(double amount) => print('Refund QRIS');
+}
+
+class CreditCardPayment
+    implements Payable, Refundable, Installable, CardSavable {
+  @override void pay(double amount) => print('Charge kartu');
+  @override void refund(double amount) => print('Refund kartu');
+  @override
+  void payInInstallments(double amount, int months) =>
+      print('Cicilan $months bulan');
+  @override void saveCard(String token) => print('Simpan token');
+}</code></pre></div>
+  </div>
+
+  <h3><span class="big">D</span>Dependency Inversion</h3>
+  <div class="pair">
+<div class="cb dart"><header>Sederhana · Simple — Notification<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+class EmailSender {
+  void send(String text) => print('Email: $text');
+}
+
+class OrderService {
+  final sender = EmailSender(); // terikat ke Email
+
+  void confirm(String orderId) =>
+      sender.send('Pesanan $orderId dikonfirmasi');
+}
+
+// ✓ Benar / Right
+abstract interface class MessageSender {
+  void send(String text);
+}
+
+class EmailSender implements MessageSender {
+  @override void send(String text) => print('Email: $text');
+}
+class SmsSender implements MessageSender {
+  @override void send(String text) => print('SMS: $text');
+}
+
+class OrderService {
+  OrderService(this.sender); // diberikan dari luar
+  final MessageSender sender;
+
+  void confirm(String orderId) =>
+      sender.send('Pesanan $orderId dikonfirmasi');
+}
+
+// OrderService(EmailSender());
+// OrderService(SmsSender());</code></pre></div>
+<div class="cb dart"><header>Nyata · Real — Payment<button type="button">Copy</button></header><pre><code>// ✗ Salah / Wrong
+class CheckoutViewModel extends ChangeNotifier {
+  final _gateway = HttpPaymentGateway(); // terikat
+  String status = '';
+
+  Future&lt;void&gt; pay(double amount) async {
+    try {
+      await _gateway.charge(amount);
+      status = 'Berhasil';
+    } catch (_) {
+      status = 'Gagal';
+    }
+    notifyListeners();
+  }
+}
+
+// ✓ Benar / Right
+abstract interface class PaymentGateway {
+  Future&lt;void&gt; charge(double amount);
+}
+
+class HttpPaymentGateway implements PaymentGateway {
+  @override
+  Future&lt;void&gt; charge(double amount) async { /* API asli */ }
+}
+class MockPaymentGateway implements PaymentGateway {
+  @override
+  Future&lt;void&gt; charge(double amount) async {}
+}
+
+class CheckoutViewModel extends ChangeNotifier {
+  CheckoutViewModel(this._gateway); // injeksi
+  final PaymentGateway _gateway;
+  String status = '';
+
+  Future&lt;void&gt; pay(double amount) async {
+    try {
+      await _gateway.charge(amount);
+      status = 'Berhasil';
+    } catch (_) {
+      status = 'Gagal';
+    }
+    notifyListeners();
+  }
+}
+
+// Aplikasi: CheckoutViewModel(HttpPaymentGateway())
+// Test:     CheckoutViewModel(MockPaymentGateway())</code></pre></div>
+  </div>
+</div></section>
+
+<style>
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#101418}
+  .cb button{display:none}
+  .p,.apx{page-break-before:always}
+  .fig,.lang div,.row,.ex h4,.cap{break-inside:avoid}
+  .top,.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cb pre{white-space:pre-wrap;font-size:9.5px}
+  .hero,.sum,.big,.cb header,.row,.letters a,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+
+<script>
+{
+  const KW = new Set(('class struct protocol func let var init return if else switch case default for in throws throw try await async ' +
+    'extension enum some any self super override final private static guard where is as nil true false do catch ' +
+    'abstract interface implements extends void const required this new final double int String bool').split(' '));
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(@\w+)|\b([A-Za-z_]\w*)\b/g;
+  const hl = src => {
+    let out = '', last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      const t = esc(m[0]);
+      if (m[1]) {
+        const cls = /^\/\/\s*✗/.test(m[1]) ? 'cbad' : /^\/\/\s*✓/.test(m[1]) ? 'cok' : 'cm';
+        out += '<span class="' + cls + '">' + t + '</span>';
+      } else if (m[2]) out += '<span class="st">' + t + '</span>';
+      else if (m[3]) out += '<span class="at">' + t + '</span>';
+      else if (KW.has(m[4])) out += '<span class="kw">' + t + '</span>';
+      else if (/^[A-Z]/.test(m[4])) out += '<span class="ty">' + t + '</span>';
+      else out += t;
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  };
+  for (const c of document.querySelectorAll('.cb pre code')) {
+    c.dataset.raw = c.textContent;
+    c.innerHTML = hl(c.textContent);
+  }
+  for (const b of document.querySelectorAll('.cb button')) {
+    b.addEventListener('click', async () => {
+      const txt = b.closest('.cb').querySelector('code').dataset.raw;
+      try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied ✓'; }
+      catch (e) { b.textContent = 'Gagal / Failed'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+  }
+}
+</script>
+</body>
+</html>
